@@ -5,6 +5,7 @@ import os
 from datetime import datetime, timedelta
 from utils.tools import save_df_to_parquet
 from utils.google_connection import upload_to_gcs
+from utils.AWS_connection import upload_to_s3  # Asegúrate de importar correctamente la función para S3
 import logging
 
 # Suprimir la advertencia de solicitud insegura
@@ -15,7 +16,8 @@ class WooCommerceAPI:
         self.consumer_key = os.getenv('WOOCOMMERCE_CONSUMER_KEY')
         self.consumer_secret = os.getenv('WOOCOMMERCE_CONSUMER_SECRET')
         self.base_url = os.getenv('BASE_URL')
-        self.bucket_name = os.getenv('GCS_BUCKET_NAME')
+        self.gcs_bucket_name = os.getenv('GCS_BUCKET_NAME')
+        self.s3_bucket_name = os.getenv('S3_BUCKET_NAME')  # Añadir el nombre del bucket de S3
         logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
     def _fetch_data(self, endpoint, params):
@@ -47,11 +49,18 @@ class WooCommerceAPI:
             parquet_filepath, parquet_filename = save_df_to_parquet(df, endpoint)
             if parquet_filepath:
                 logging.info(f"Parquet file saved at {parquet_filepath}")
+                
                 # Sube el Parquet a GCS
-                parquet_blob_name = f'woocommerce/{parquet_filename}'
-                logging.info(f"Uploading {parquet_filepath} to GCS bucket {self.bucket_name} with blob name {parquet_blob_name}")
-                upload_to_gcs(self.bucket_name, parquet_filepath, parquet_blob_name)
-                logging.info("Upload to GCS completed.")
+                # parquet_blob_name = f'woocommerce/{parquet_filename}'
+                # logging.info(f"Uploading {parquet_filepath} to GCS bucket {self.gcs_bucket_name} with blob name {parquet_blob_name}")
+                # upload_to_gcs(self.gcs_bucket_name, parquet_filepath, parquet_blob_name)
+                # logging.info("Upload to GCS completed.")
+                
+                # Sube el Parquet a S3
+                s3_blob_name = f'woocommerce/{parquet_filename}'
+                logging.info(f"Uploading {parquet_filepath} to S3 bucket {self.s3_bucket_name} with blob name {s3_blob_name}")
+                upload_to_s3(self.s3_bucket_name, parquet_filepath, s3_blob_name)
+                logging.info("Upload to S3 completed.")
 
             return df
         except requests.exceptions.RequestException as e:

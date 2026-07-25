@@ -5,3 +5,5 @@ Parquets/*
 utils/credencials.json
 
 sherpa-397515-a374caf9ac95.json
+__pycache__/
+*.pyc
